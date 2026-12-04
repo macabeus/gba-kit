@@ -9,11 +9,13 @@ import fs from 'fs/promises';
 import vm from 'vm';
 
 import { NodeScriptingHost } from './node-scripting-host.js';
+import { writeOutputFile } from './output-file.js';
 import { deserializeSnapshot, serializeSnapshot } from './snapshot-serializer.js';
 
 export interface HeadlessRuntimeOptions {
   romPath: string;
   loadSavePath?: string;
+  /** Directory that output files are written to. Created if it is missing. */
   outputDir: string;
   logFn: (message: string) => void;
   /**
@@ -176,10 +178,6 @@ export class HeadlessRuntime {
     const snapshot = this.#gba.serialize();
 
     const serialized = serializeSnapshot(snapshot);
-    const { default: fs } = await import('fs/promises');
-    const { default: path } = await import('path');
-
-    const filePath = path.join(this.#outputDir, 'final_save.json');
-    await fs.writeFile(filePath, JSON.stringify(serialized, null, 2));
+    await writeOutputFile(this.#outputDir, 'final_save.json', JSON.stringify(serialized, null, 2));
   }
 }

@@ -2,14 +2,15 @@
  * Node.js Scripting Host
  *
  * Implements ScriptingHost for Node.js: writes PNG screenshots via fast-png,
- * JSON memory snapshots, and save states to disk.
+ * JSON memory snapshots, and save states to disk. The output directory is created
+ * if it is missing.
  */
 import type { ScriptingHost } from '@gba-kit/gba-emulator';
 import type { GbaSnapshot } from '@gba-kit/gba-emulator/savestate';
 import { encode } from 'fast-png';
 import fs from 'fs/promises';
-import path from 'path';
 
+import { writeOutputFile } from './output-file.js';
 import { deserializeSnapshot, serializeSnapshot } from './snapshot-serializer.js';
 
 export class NodeScriptingHost implements ScriptingHost {
@@ -33,21 +34,18 @@ export class NodeScriptingHost implements ScriptingHost {
       data: rgbaData,
       channels: 4,
     });
-    const filePath = path.join(this.#outputDir, `screenshot-${name}.png`);
-    await fs.writeFile(filePath, pngBytes);
+    await writeOutputFile(this.#outputDir, `screenshot-${name}.png`, pngBytes);
     this.#generatedFiles.push(`screenshot-${name}.png`);
   }
 
   async writeMemorySnapshot(name: string, data: Record<string, unknown>): Promise<void> {
-    const filePath = path.join(this.#outputDir, `memory-${name}.json`);
-    await fs.writeFile(filePath, JSON.stringify(data, null, 2));
+    await writeOutputFile(this.#outputDir, `memory-${name}.json`, JSON.stringify(data, null, 2));
     this.#generatedFiles.push(`memory-${name}.json`);
   }
 
   async writeSaveState(name: string, snapshot: GbaSnapshot): Promise<void> {
-    const filePath = path.join(this.#outputDir, `savestate-${name}.json`);
     const serialized = serializeSnapshot(snapshot);
-    await fs.writeFile(filePath, JSON.stringify(serialized, null, 2));
+    await writeOutputFile(this.#outputDir, `savestate-${name}.json`, JSON.stringify(serialized, null, 2));
     this.#generatedFiles.push(`savestate-${name}.json`);
   }
 
