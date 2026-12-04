@@ -34,7 +34,7 @@ await runtime.executeScript(`
 const runtime = await HeadlessRuntime.create({
   romPath: './game.gba', // Required — path to .gba ROM file
   loadSavePath: './savestate.json', // Optional — restore a save state on startup
-  outputDir: './output', // Required — directory for screenshots, snapshots, save states
+  outputDir: './output', // Required — directory for screenshots, snapshots, save states; created if missing
   logFn: console.log, // Required — receives console.log output from scripts
 });
 ```
@@ -700,7 +700,7 @@ await runtime.writeFinalSaveState();
 
 ## Output Files
 
-All output is written to the `outputDir` specified when creating the runtime:
+All output is written to the `outputDir` specified when creating the runtime. The directory, and any missing parent, is created on each write:
 
 | File Pattern            | Source                                          |
 | ----------------------- | ----------------------------------------------- |

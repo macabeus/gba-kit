@@ -19,7 +19,7 @@ import { HeadlessRuntime } from '@gba-kit/gba-node';
 
 const runtime = await HeadlessRuntime.create({
   romPath: './game.gba',
-  outputDir: './output',
+  outputDir: './output', // created if missing
   logFn: console.log,
 });
 
